@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Meu Controle</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface2: #242424;
+    --border: #2e2e2e;
+    --text: #f0f0f0;
+    --muted: #888;
+    --accent: #c8f55a;
+    --accent-dark: #a8d040;
+    --danger: #ff5a5a;
+    --warning: #ffb347;
+    --info: #5ab4ff;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    max-width: 430px;
+    margin: 0 auto;
+    overflow-x: hidden;
+  }
+
+  .nav {
+    display: flex;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-btn {
+    flex: 1;
+    padding: 14px 0;
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .nav-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .page { display: none; padding: 16px; }
+  .page.active { display: block; }
+
+  .header-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .quick-input-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .input-row { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .input-desc {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .input-desc:focus { border-color: var(--accent); }
+  .input-desc::placeholder { color: var(--muted); }
+  .input-valor {
+    width: 110px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--accent);
+    outline: none;
+    text-align: right;
+    transition: border-color 0.2s;
+  }
+  .input-valor:focus { border-color: var(--accent); }
+  .input-valor::placeholder { color: var(--muted); }
+
+  .cats { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .cat-btn {
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: none;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .cat-btn.selected { background: var(--accent); border-color: var(--accent); color: #0f0f0f; }
+
+  .tipo-row { display: flex; gap: 8px; margin-bottom: 12px; }
+  .tipo-btn {
+    flex: 1;
+    padding: 9px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: none;
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all 0.15s;
+  }
+  .tipo-btn.gasto.selected { background: #3a1a1a; border-color: var(--danger); color: var(--danger); }
+  .tipo-btn.receita.selected { background: #1a2e1a; border-color: var(--accent); color: var(--accent); }
+
+  .btn-lancar {
+    width: 100%;
+    padding: 14px;
+    background: var(--accent);
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: #0f0f0f;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-lancar:active { transform: scale(0.98); background: var(--accent-dark); }
+  .btn-lancar:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .sync-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-bottom: 14px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .sync-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--muted);
+    flex-shrink: 0;
+    transition: background 0.3s;
+  }
+  .sync-dot.ok { background: var(--accent); }
+  .sync-dot.syncing { background: var(--warning); animation: pulse 0.8s infinite; }
+  .sync-dot.erro { background: var(--danger); }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .saldo-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .saldo-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+  }
+  .saldo-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .saldo-valor { font-family: 'DM Mono', monospace; font-size: 20px; font-weight: 500; }
+  .saldo-valor.positivo { color: var(--accent); }
+  .saldo-valor.negativo { color: var(--danger); }
+  .saldo-card.total { grid-column: span 2; background: #1e2a0f; border-color: #4a7a20; }
+
+  .feed-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .feed-title { font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+  .btn-limpar { font-size: 11px; color: var(--danger); background: none; border: none; cursor: pointer; font-family: 'Syne', sans-serif; font-weight: 600; }
+
+  .lancamento-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    border: 1px solid var(--border);
+    animation: slideIn 0.2s ease;
+  }
+  @keyframes slideIn { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)} }
+  .item-emoji { font-size: 20px; width: 36px; text-align: center; }
+  .item-info { flex: 1; }
+  .item-desc { font-size: 14px; font-weight: 600; color: var(--text); }
+  .item-meta { font-size: 11px; color: var(--muted); margin-top: 2px; font-family: 'DM Mono', monospace; }
+  .item-valor { font-family: 'DM Mono', monospace; font-size: 15px; font-weight: 500; }
+  .item-valor.gasto { color: var(--danger); }
+  .item-valor.receita { color: var(--accent); }
+  .btn-del { background: none; border: none; color: var(--muted); font-size: 16px; cursor: pointer; padding: 4px; border-radius: 6px; }
+  .btn-del:active { color: var(--danger); }
+
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 13px; line-height: 1.8; }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+
+  .mes-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .mes-btn { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; color: var(--muted); font-size: 18px; cursor: pointer; }
+  .mes-label { font-size: 14px; font-weight: 700; color: var(--text); }
+
+  .dash-section { margin-bottom: 20px; }
+  .dash-title { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+
+  .cat-bar-item { margin-bottom: 10px; }
+  .cat-bar-header { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
+  .cat-bar-nome { color: var(--text); font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .cat-bar-val { font-family: 'DM Mono', monospace; color: var(--muted); font-size: 12px; }
+  .cat-bar-track { background: var(--surface2); border-radius: 4px; height: 6px; overflow: hidden; }
+  .cat-bar-fill { height: 100%; border-radius: 4px; transition: width 0.6s ease; }
+
+  .orcamento-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; }
+  .orc-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .orc-row:last-child { border-bottom: none; }
+  .orc-label { color: var(--muted); }
+  .orc-val { font-family: 'DM Mono', monospace; font-weight: 500; }
+
+  .big-saldo { text-align: center; padding: 24px 16px; background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 16px; }
+  .big-saldo-label { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .big-saldo-val { font-family: 'DM Mono', monospace; font-size: 38px; font-weight: 500; }
+
+  .orc-config { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 14px; }
+  .orc-config-title { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+  .orc-input-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .orc-emoji { font-size: 18px; width: 28px; text-align: center; }
+  .orc-cat-label { flex: 1; font-size: 13px; font-weight: 600; color: var(--text); }
+  .orc-input {
+    width: 90px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    outline: none;
+    text-align: right;
+  }
+  .orc-input:focus { border-color: var(--accent); }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--accent);
+    color: #0f0f0f;
+    padding: 12px 24px;
+    border-radius: 40px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: 'Syne', sans-serif;
+    z-index: 999;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.erro { background: var(--danger); color: #fff; }
+
+  .loading-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15,15,15,0.8);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .loading-overlay.show { display: flex; }
+  .spinner {
+    width: 32px; height: 32px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="goPage('lancar', this)">⚡ Lançar</button>
+  <button class="nav-btn" onclick="goPage('extrato', this)">📋 Extrato</button>
+  <button class="nav-btn" onclick="goPage('dashboard', this)">📊 Resumo</button>
+  <button class="nav-btn" onclick="goPage('orcamento', this)">🎯 Limite</button>
+</nav>
+
+<!-- LANÇAR -->
+<div class="page active" id="page-lancar">
+  <div class="sync-bar">
+    <div class="sync-dot" id="sync-dot"></div>
+    <span id="sync-status">Carregando dados...</span>
+    <button onclick="sincronizar()" style="margin-left:auto;background:none;border:none;color:var(--accent);font-size:12px;font-family:'Syne',sans-serif;font-weight:600;cursor:pointer;">↻ Sincronizar</button>
+  </div>
+
+  <div class="header-label">Lançamento rápido</div>
+  <div class="quick-input-wrap">
+    <div class="tipo-row">
+      <button class="tipo-btn gasto selected" id="btn-gasto" onclick="setTipo('gasto')">↓ GASTO</button>
+      <button class="tipo-btn receita" id="btn-receita" onclick="setTipo('receita')">↑ RECEITA</button>
+    </div>
+    <div class="input-row">
+      <input class="input-desc" id="inp-desc" placeholder="O que foi? ex: supermercado" maxlength="40" autocomplete="off">
+      <input class="input-valor" id="inp-valor" placeholder="0,00" type="number" inputmode="decimal" step="0.01" min="0">
+    </div>
+    <div class="cats" id="cats-wrap"></div>
+    <button class="btn-lancar" id="btn-lancar-main" onclick="lancar()">REGISTRAR AGORA</button>
+  </div>
+
+  <div class="saldo-cards" id="mini-resumo"></div>
+</div>
+
+<!-- EXTRATO -->
+<div class="page" id="page-extrato">
+  <div class="mes-nav">
+    <button class="mes-btn" onclick="mudarMes(-1)">‹</button>
+    <span class="mes-label" id="mes-label-ext"></span>
+    <button class="mes-btn" onclick="mudarMes(1)">›</button>
+  </div>
+  <div class="feed-header">
+    <span class="feed-title">Lançamentos</span>
+    <button class="btn-limpar" onclick="limparMes()">Limpar mês</button>
+  </div>
+  <div id="lista-lancamentos"></div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="page" id="page-dashboard">
+  <div class="mes-nav">
+    <button class="mes-btn" onclick="mudarMes(-1)">‹</button>
+    <span class="mes-label" id="mes-label-dash"></span>
+    <button class="mes-btn" onclick="mudarMes(1)">›</button>
+  </div>
+  <div id="dashboard-content"></div>
+</div>
+
+<!-- ORÇAMENTO -->
+<div class="page" id="page-orcamento">
+  <div class="header-label">Defina seu limite por categoria</div>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.6;">Defina quanto pode gastar por mês em cada categoria. O resumo alerta quando passar.</p>
+  <div class="orc-config">
+    <div class="orc-config-title">Limites mensais (R$)</div>
+    <div id="orc-inputs"></div>
+  </div>
+  <button class="btn-lancar" onclick="salvarOrc()">SALVAR LIMITES</button>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="loading-overlay" id="loading">
+  <div class="spinner"></div>
+  <span id="loading-msg">Sincronizando...</span>
+</div>
+
+<script>
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzCNsiIDUxby9k4RbP98Cb4IFSpvBZOEyUIvoYenl7LTxEranlCcCvSP-eYzHJstNCYzQ/exec';
+
+const CATS = [
+  { id:'alimentacao', label:'Alimentação', emoji:'🛒' },
+  { id:'restaurante', label:'Restaurante', emoji:'🍽️' },
+  { id:'transporte', label:'Transporte', emoji:'🚗' },
+  { id:'saude', label:'Saúde', emoji:'💊' },
+  { id:'mercado', label:'Mercado', emoji:'🏪' },
+  { id:'lazer', label:'Lazer', emoji:'🎬' },
+  { id:'educacao', label:'Educação', emoji:'📚' },
+  { id:'casa', label:'Casa', emoji:'🏠' },
+  { id:'roupas', label:'Roupas', emoji:'👕' },
+  { id:'cartao', label:'Cartão', emoji:'💳' },
+  { id:'outros', label:'Outros', emoji:'📌' },
+];
+
+const BAR_COLORS = ['#c8f55a','#5ab4ff','#ffb347','#ff5a5a','#a78bfa','#34d399','#f472b6','#fb923c','#60a5fa','#a3e635','#94a3b8'];
+
+let tipo = 'gasto';
+let catSel = 'alimentacao';
+let mesAtual = new Date().getMonth();
+let anoAtual = new Date().getFullYear();
+let todosLancamentos = [];
+let sincronizando = false;
+
+// --- SYNC STATUS ---
+function setSyncStatus(estado, msg) {
+  const dot = document.getElementById('sync-dot');
+  const status = document.getElementById('sync-status');
+  dot.className = 'sync-dot ' + estado;
+  status.textContent = msg;
+}
+
+// --- CARREGAR DO SHEETS ---
+async function carregarDoSheets() {
+  setSyncStatus('syncing', 'Buscando dados...');
+  try {
+    const resp = await fetch(SCRIPT_URL + '?t=' + Date.now());
+    const data = await resp.json();
+    todosLancamentos = (data.lancamentos || []).map(i => ({
+      ...i,
+      valor: parseFloat(i.valor),
+      mes: parseInt(i.mes),
+      ano: parseInt(i.ano),
+    }));
+    setSyncStatus('ok', 'Sincronizado com Google Sheets ✓');
+    renderMiniResumo();
+    renderExtrato();
+    renderDashboard();
+  } catch(e) {
+    setSyncStatus('erro', 'Erro ao conectar. Tente novamente.');
+    showToast('Erro de conexão', true);
+  }
+}
+
+// --- SALVAR NO SHEETS ---
+async function salvarNoSheets() {
+  setSyncStatus('syncing', 'Salvando...');
+  try {
+    await fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'salvar', lancamentos: todosLancamentos })
+    });
+    setSyncStatus('ok', 'Salvo no Google Sheets ✓');
+  } catch(e) {
+    setSyncStatus('erro', 'Erro ao salvar. Dados mantidos localmente.');
+  }
+}
+
+async function sincronizar() {
+  if (sincronizando) return;
+  sincronizando = true;
+  await carregarDoSheets();
+  sincronizando = false;
+}
+
+// --- HELPERS ---
+function getLancamentos(m, a) {
+  return todosLancamentos.filter(i => i.mes === m && i.ano === a);
+}
+
+function getOrc() {
+  try { return JSON.parse(localStorage.getItem('mc_orc') || '{}'); } catch(e) { return {}; }
+}
+function saveOrc(obj) { localStorage.setItem('mc_orc', JSON.stringify(obj)); }
+
+function setTipo(t) {
+  tipo = t;
+  document.getElementById('btn-gasto').classList.toggle('selected', t==='gasto');
+  document.getElementById('btn-receita').classList.toggle('selected', t==='receita');
+}
+
+function buildCats() {
+  document.getElementById('cats-wrap').innerHTML = CATS.map(c =>
+    `<button class="cat-btn${c.id===catSel?' selected':''}" onclick="selCat('${c.id}')">${c.emoji} ${c.label}</button>`
+  ).join('');
+}
+
+function selCat(id) { catSel = id; buildCats(); }
+
+// --- LANÇAR ---
+async function lancar() {
+  const desc = document.getElementById('inp-desc').value.trim();
+  const valorRaw = parseFloat(document.getElementById('inp-valor').value);
+  if (!desc) { showToast('Digite uma descrição!', true); return; }
+  if (!valorRaw || valorRaw <= 0) { showToast('Digite um valor válido!', true); return; }
+
+  const cat = CATS.find(c => c.id === catSel);
+  const agora = new Date();
+  const item = {
+    id: Date.now(),
+    desc,
+    valor: valorRaw,
+    tipo,
+    cat: catSel,
+    emoji: cat.emoji,
+    catLabel: cat.label,
+    hora: agora.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'}),
+    dia: agora.toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'}),
+    mes: agora.getMonth(),
+    ano: agora.getFullYear(),
+  };
+
+  todosLancamentos.unshift(item);
+
+  document.getElementById('inp-desc').value = '';
+  document.getElementById('inp-valor').value = '';
+
+  const emoji = tipo === 'gasto' ? '−' : '+';
+  showToast(`${emoji} R$ ${valorRaw.toFixed(2).replace('.',',')} registrado!`);
+  renderMiniResumo();
+  renderExtrato();
+  renderDashboard();
+
+  await salvarNoSheets();
+}
+
+// --- DELETAR ---
+async function deletar(id) {
+  todosLancamentos = todosLancamentos.filter(i => i.id !== id);
+  renderExtrato();
+  renderDashboard();
+  renderMiniResumo();
+  showToast('Lançamento removido');
+  await salvarNoSheets();
+}
+
+async function limparMes() {
+  if (!confirm(`Apagar todos os lançamentos de ${nomeMes(mesAtual, anoAtual)}?`)) return;
+  todosLancamentos = todosLancamentos.filter(i => !(i.mes === mesAtual && i.ano === anoAtual));
+  renderExtrato();
+  renderDashboard();
+  renderMiniResumo();
+  showToast('Mês limpo!');
+  await salvarNoSheets();
+}
+
+// --- RENDERS ---
+function renderMiniResumo() {
+  const arr = getLancamentos(mesAtual, anoAtual);
+  const gastos = arr.filter(i=>i.tipo==='gasto').reduce((s,i)=>s+i.valor,0);
+  const receitas = arr.filter(i=>i.tipo==='receita').reduce((s,i)=>s+i.valor,0);
+  const saldo = receitas - gastos;
+  document.getElementById('mini-resumo').innerHTML = `
+    <div class="saldo-card">
+      <div class="saldo-label">Gastos do mês</div>
+      <div class="saldo-valor negativo">R$ ${fmtVal(gastos)}</div>
+    </div>
+    <div class="saldo-card">
+      <div class="saldo-label">Entradas</div>
+      <div class="saldo-valor positivo">R$ ${fmtVal(receitas)}</div>
+    </div>
+    <div class="saldo-card total">
+      <div class="saldo-label">Saldo do mês</div>
+      <div class="saldo-valor ${saldo>=0?'positivo':'negativo'}">R$ ${fmtVal(saldo)}</div>
+    </div>
+  `;
+}
+
+function nomeMes(m, a) {
+  return new Date(a, m, 1).toLocaleDateString('pt-BR', {month:'long', year:'numeric'});
+}
+
+function fmtVal(v) {
+  return Math.abs(v).toFixed(2).replace('.',',');
+}
+
+function mudarMes(d) {
+  mesAtual += d;
+  if (mesAtual < 0) { mesAtual = 11; anoAtual--; }
+  if (mesAtual > 11) { mesAtual = 0; anoAtual++; }
+  renderExtrato();
+  renderDashboard();
+  renderMiniResumo();
+}
+
+function renderExtrato() {
+  const arr = getLancamentos(mesAtual, anoAtual);
+  document.getElementById('mes-label-ext').textContent = nomeMes(mesAtual, anoAtual);
+  const cont = document.getElementById('lista-lancamentos');
+  if (!arr.length) {
+    cont.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div>Nenhum lançamento neste mês.<br>Use a aba ⚡ Lançar para começar!</div>`;
+    return;
+  }
+  cont.innerHTML = arr.map(item => `
+    <div class="lancamento-item">
+      <div class="item-emoji">${item.emoji}</div>
+      <div class="item-info">
+        <div class="item-desc">${item.desc}</div>
+        <div class="item-meta">${item.catLabel} · ${item.dia} às ${item.hora}</div>
+      </div>
+      <div class="item-valor ${item.tipo}">${item.tipo==='gasto'?'−':'+'}R$ ${fmtVal(item.valor)}</div>
+      <button class="btn-del" onclick="deletar(${item.id})">✕</button>
+    </div>
+  `).join('');
+}
+
+function renderDashboard() {
+  const arr = getLancamentos(mesAtual, anoAtual);
+  document.getElementById('mes-label-dash').textContent = nomeMes(mesAtual, anoAtual);
+  const cont = document.getElementById('dashboard-content');
+  const gastos = arr.filter(i=>i.tipo==='gasto').reduce((s,i)=>s+i.valor,0);
+  const receitas = arr.filter(i=>i.tipo==='receita').reduce((s,i)=>s+i.valor,0);
+  const saldo = receitas - gastos;
+  const orc = getOrc();
+
+  const porCat = {};
+  arr.filter(i=>i.tipo==='gasto').forEach(i => { porCat[i.cat] = (porCat[i.cat]||0) + i.valor; });
+  const catsSorted = Object.entries(porCat).sort((a,b)=>b[1]-a[1]);
+  const maxVal = catsSorted.length ? catsSorted[0][1] : 1;
+
+  const barsHTML = catsSorted.length ? catsSorted.map(([catId, val], idx) => {
+    const cat = CATS.find(c=>c.id===catId);
+    const pct = Math.round((val/maxVal)*100);
+    const limOrc = orc[catId];
+    const passou = limOrc && val > limOrc;
+    const color = passou ? '#ff5a5a' : BAR_COLORS[idx % BAR_COLORS.length];
+    return `
+      <div class="cat-bar-item">
+        <div class="cat-bar-header">
+          <span class="cat-bar-nome">${cat?cat.emoji:''} ${cat?cat.label:catId} ${passou?'<span style="font-size:10px;color:#ff5a5a;background:#3a1a1a;padding:1px 6px;border-radius:10px;">LIMITE</span>':''}</span>
+          <span class="cat-bar-val">R$ ${fmtVal(val)}${limOrc?' / '+limOrc.toFixed(0):''}</span>
+        </div>
+        <div class="cat-bar-track"><div class="cat-bar-fill" style="width:${pct}%;background:${color};"></div></div>
+      </div>`;
+  }).join('') : '<p style="font-size:13px;color:var(--muted);">Nenhum gasto registrado.</p>';
+
+  const alertas = catsSorted.filter(([catId, val]) => orc[catId] && val > orc[catId]);
+  const alertasHTML = alertas.length ? `
+    <div class="dash-section">
+      <div class="dash-title">⚠️ Limites ultrapassados</div>
+      ${alertas.map(([catId, val]) => {
+        const cat = CATS.find(c=>c.id===catId);
+        const excesso = val - orc[catId];
+        return `<div style="background:#3a1a1a;border:1px solid #ff5a5a44;border-radius:10px;padding:10px 14px;margin-bottom:8px;font-size:13px;">
+          <span style="color:#ff5a5a;font-weight:700;">${cat?cat.emoji:''} ${cat?cat.label:catId}</span>
+          <span style="color:var(--muted);"> — passou R$ ${fmtVal(excesso)} do limite</span>
+        </div>`;
+      }).join('')}
+    </div>` : '';
+
+  cont.innerHTML = `
+    <div class="big-saldo">
+      <div class="big-saldo-label">Saldo do mês</div>
+      <div class="big-saldo-val" style="color:${saldo>=0?'var(--accent)':'var(--danger)'}">${saldo<0?'−':''}R$ ${fmtVal(saldo)}</div>
+    </div>
+    <div class="orcamento-wrap">
+      <div class="orc-row"><span class="orc-label">↑ Entradas</span><span class="orc-val" style="color:var(--accent)">R$ ${fmtVal(receitas)}</span></div>
+      <div class="orc-row"><span class="orc-label">↓ Gastos</span><span class="orc-val" style="color:var(--danger)">R$ ${fmtVal(gastos)}</span></div>
+      <div class="orc-row"><span class="orc-label">📋 Lançamentos</span><span class="orc-val">${arr.length}</span></div>
+    </div>
+    ${alertasHTML}
+    <div class="dash-section">
+      <div class="dash-title">Gastos por categoria</div>
+      ${barsHTML}
+    </div>`;
+}
+
+function buildOrcInputs() {
+  const orc = getOrc();
+  document.getElementById('orc-inputs').innerHTML = CATS.map(c => `
+    <div class="orc-input-row">
+      <span class="orc-emoji">${c.emoji}</span>
+      <span class="orc-cat-label">${c.label}</span>
+      <input class="orc-input" type="number" inputmode="decimal" id="orc_${c.id}" placeholder="sem limite" value="${orc[c.id]||''}">
+    </div>
+  `).join('');
+}
+
+function salvarOrc() {
+  const obj = {};
+  CATS.forEach(c => {
+    const v = parseFloat(document.getElementById(`orc_${c.id}`).value);
+    if (v > 0) obj[c.id] = v;
+  });
+  saveOrc(obj);
+  showToast('Limites salvos!');
+  renderDashboard();
+}
+
+function goPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  btn.classList.add('active');
+  if (id==='extrato') renderExtrato();
+  if (id==='dashboard') renderDashboard();
+}
+
+function showToast(msg, isErro) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (isErro ? ' erro' : '');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// INIT
+buildCats();
+buildOrcInputs();
+renderMiniResumo();
+carregarDoSheets();
+
+document.getElementById('inp-valor').addEventListener('keydown', e => { if(e.key==='Enter') lancar(); });
+document.getElementById('inp-desc').addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('inp-valor').focus(); });
+</script>
+</body>
+</html>
